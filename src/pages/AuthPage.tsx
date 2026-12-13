@@ -7,8 +7,12 @@ type AuthMode = 'login' | 'signup' | 'reset';
 
 export function AuthPage() {
   const { signIn, signUp, resetPassword } = useAuth();
-  const [mode, setMode] = useState<AuthMode>('login');
-  const [email, setEmail] = useState('');
+  const invitedEmail =
+    typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('invite')?.trim() ?? ''
+      : '';
+  const [mode, setMode] = useState<AuthMode>(invitedEmail ? 'signup' : 'login');
+  const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -69,6 +73,13 @@ export function AuthPage() {
           <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
             Supabase environment variables are missing. Configure <code>VITE_SUPABASE_URL</code> and{' '}
             <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in <code>.env</code>.
+          </div>
+        )}
+
+        {invitedEmail && (
+          <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+            You have a shop invitation for <strong>{invitedEmail}</strong>. Register or sign in with
+            this email to automatically join the shop.
           </div>
         )}
 

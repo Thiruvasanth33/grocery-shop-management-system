@@ -57,6 +57,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       setSchemaError(null);
+      // Automatically accept any pending shop invitations matching the authenticated user's email
+      try {
+        await supabase.rpc('accept_my_pending_invitations');
+      } catch {
+        // Ignore if migration 004 has not been applied yet
+      }
+
       const { data: profileData, error: profileErr } = await supabase
         .from('profiles')
         .select('*')

@@ -18,6 +18,7 @@ import { useToast } from '../contexts/ToastContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Product, ProductUnit } from '../types/database';
 import { exportToCsv, formatCurrency, parseCsv } from '../utils/format';
+import { formatPackSize, formatQuantityWithUnit } from '../utils/units';
 
 const UNITS: ProductUnit[] = ['kg', 'g', 'litre', 'ml', 'packet', 'piece', 'box', 'dozen'];
 
@@ -547,7 +548,9 @@ export function ProductsPage() {
                     <td className="px-4 py-3">
                       <div className="font-semibold text-slate-900">{p.name}</div>
                       <div className="text-xs text-slate-500">
-                        {[p.brand, p.variant, p.size_quantity].filter(Boolean).join(' · ') || 'Standard'}
+                        {[p.brand, p.variant, formatPackSize(p.size_quantity, p.unit)]
+                          .filter(Boolean)
+                          .join(' · ') || 'Standard'}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs font-mono text-slate-600">
@@ -576,7 +579,7 @@ export function ProductsPage() {
                             : 'bg-emerald-100 text-emerald-700'
                         }`}
                       >
-                        {p.available_stock} {p.unit}
+                        {formatQuantityWithUnit(p.available_stock, p.unit)}
                       </span>
                     </td>
                     {isOwner && (
@@ -792,7 +795,7 @@ export function ProductsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Available Stock
+                  Available Stock ({form.unit})
                 </label>
                 <input
                   type="number"
@@ -805,7 +808,7 @@ export function ProductsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Low-Stock Threshold
+                  Low-Stock Threshold ({form.unit})
                 </label>
                 <input
                   type="number"
@@ -856,7 +859,7 @@ export function ProductsPage() {
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
             <h3 className="text-lg font-bold text-slate-900">Adjust Stock: {adjustTarget.name}</h3>
             <p className="text-xs text-slate-500 mt-1">
-              Current Stock: {adjustTarget.available_stock} {adjustTarget.unit}
+              Current Stock: {formatQuantityWithUnit(adjustTarget.available_stock, adjustTarget.unit)}
             </p>
 
             <form onSubmit={handleAdjustStock} className="mt-4 space-y-4 text-sm">

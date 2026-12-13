@@ -25,6 +25,7 @@ import {
   formatDateTime,
   generateIdempotencyKey,
 } from '../utils/format';
+import { formatPackSize, formatQuantityWithUnit, formatUnitLabel } from '../utils/units';
 
 export interface CartItem {
   product: Product;
@@ -356,10 +357,11 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                     </div>
                     <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
                       <span>
-                        {p.product_code} &middot; {p.unit}
+                        {p.product_code}
+                        {p.size_quantity ? ` · ${formatPackSize(p.size_quantity, p.unit)}` : ''}
                       </span>
                       <span className={out ? 'text-red-600 font-semibold' : ''}>
-                        Stock: {p.available_stock}
+                        Available: {formatQuantityWithUnit(p.available_stock, p.unit)}
                       </span>
                     </div>
                   </button>
@@ -401,6 +403,8 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                         </div>
                         <div className="text-xs text-slate-500">
                           {formatCurrency(item.product.selling_price, currency)} / {item.product.unit}
+                          {' · '}
+                          Available: {formatQuantityWithUnit(item.product.available_stock, item.product.unit)}
                         </div>
                       </div>
 
@@ -422,6 +426,9 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                           }
                           className="w-14 rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-semibold"
                         />
+                        <span className="text-xs text-slate-500 min-w-[42px]">
+                          {formatUnitLabel(item.product.unit, item.quantity)}
+                        </span>
                         <button
                           type="button"
                           onClick={() => updateCartQty(item.product.id, item.quantity + 1)}
@@ -596,8 +603,22 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                     <td className="px-4 py-3 font-semibold text-slate-900">{b.bill_number}</td>
                     <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(b.created_at)}</td>
                     <td className="px-4 py-3 text-slate-700">{b.customer_name_snapshot}</td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
-                      {(b.bill_items ?? []).length} items
+                    <td className="px-4 py-3 text-xs text-slate-600 max-w-[240px]">
+                      {(b.bill_items ?? []).length === 0
+                        ? '0 items'
+                        : (b.bill_items ?? [])
+                            .slice(0, 3)
+                            .map(
+                              (bi) =>
+                                `${bi.product_name_snapshot} (${formatQuantityWithUnit(
+                                  bi.quantity,
+                                  bi.unit_snapshot
+                                )})`
+                            )
+                            .join(', ') +
+                          ((b.bill_items ?? []).length > 3
+                            ? ` +${(b.bill_items ?? []).length - 3} more`
+                            : '')}
                     </td>
                     <td className="px-4 py-3">
                       <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold uppercase text-slate-700">
@@ -706,7 +727,7 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                     <div>
                       <div className="font-semibold text-slate-900">{item.product_name_snapshot}</div>
                       <div className="text-xs text-slate-500">
-                        Billed: {item.quantity} {item.unit_snapshot} @{' '}
+                        Billed: {formatQuantityWithUnit(item.quantity, item.unit_snapshot)} @{' '}
                         {formatCurrency(item.unit_price, currency)}
                       </div>
                     </div>

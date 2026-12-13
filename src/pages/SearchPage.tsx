@@ -6,6 +6,7 @@ import { useShopData } from '../contexts/ShopDataContext';
 import { useToast } from '../contexts/ToastContext';
 import type { Bill, Product, Supplier } from '../types/database';
 import { formatCurrency, formatDateTime } from '../utils/format';
+import { formatPackSize, formatQuantityWithUnit } from '../utils/units';
 
 interface SearchPageProps {
   onAddToBill: (product: Product) => void;
@@ -203,7 +204,9 @@ export function SearchPage({ onAddToBill, onNavigate }: SearchPageProps) {
                     <div>
                       <div className="font-medium text-slate-900">{p.name}</div>
                       <div className="text-xs text-slate-500">
-                        {p.product_code} &middot; {p.available_stock} {p.unit}
+                        {p.product_code}
+                        {p.size_quantity ? ` · ${formatPackSize(p.size_quantity, p.unit)}` : ''} &middot; Stock:{' '}
+                        {formatQuantityWithUnit(p.available_stock, p.unit)}
                       </div>
                     </div>
                     <div className="flex items-center gap-2">

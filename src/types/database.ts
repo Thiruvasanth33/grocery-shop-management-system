@@ -75,6 +75,21 @@ export interface ShopMembership {
   profile?: Profile;
 }
 
+export interface ShopInvitation {
+  id: string;
+  shop_id: string;
+  email: string;
+  role: UserRole;
+  permissions: WorkerPermissions;
+  status: 'pending' | 'accepted' | 'revoked' | 'expired';
+  invited_by: string | null;
+  accepted_by: string | null;
+  accepted_at: string | null;
+  expires_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Category {
   id: string;
   shop_id: string;

@@ -3,6 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useShopData } from '../contexts/ShopDataContext';
 import type { Product } from '../types/database';
 import { formatCurrency } from '../utils/format';
+import { formatPackSize, formatQuantityWithUnit } from '../utils/units';
 
 interface FavouritesPageProps {
   onAddToBill: (product: Product) => void;
@@ -38,7 +39,9 @@ export function FavouritesPage({ onAddToBill }: FavouritesPageProps) {
                 <div>
                   <h3 className="font-semibold text-slate-900">{p.name}</h3>
                   <p className="text-xs text-slate-500">
-                    {p.product_code} &middot; {p.category?.name ?? 'Uncategorized'}
+                    {p.product_code}
+                    {p.size_quantity ? ` · ${formatPackSize(p.size_quantity, p.unit)}` : ''} &middot;{' '}
+                    {p.category?.name ?? 'Uncategorized'}
                   </p>
                 </div>
                 <button
@@ -58,7 +61,7 @@ export function FavouritesPage({ onAddToBill }: FavouritesPageProps) {
                     <span className="text-xs font-normal text-slate-500">/ {p.unit}</span>
                   </div>
                   <div className="text-xs text-slate-500">
-                    Stock: {p.available_stock} {p.unit}
+                    Available Stock: {formatQuantityWithUnit(p.available_stock, p.unit)}
                   </div>
                 </div>
                 <button

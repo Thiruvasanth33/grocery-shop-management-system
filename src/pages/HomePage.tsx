@@ -14,6 +14,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useShopData } from '../contexts/ShopDataContext';
 import type { Bill } from '../types/database';
 import { formatCurrency, formatDateTime } from '../utils/format';
+import { formatQuantityWithUnit } from '../utils/units';
 
 type Period = 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -264,7 +265,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
                     <div>
                       <div className="text-sm font-medium text-slate-900">{p.name}</div>
                       <div className="text-xs text-slate-500">
-                        Code: {p.product_code} &middot; Threshold: {p.low_stock_threshold} {p.unit}
+                        Code: {p.product_code} &middot; Threshold:{' '}
+                        {formatQuantityWithUnit(p.low_stock_threshold, p.unit)}
                       </div>
                     </div>
                     <span
@@ -272,7 +274,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         isOut ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'
                       }`}
                     >
-                      {isOut ? 'Out of stock' : `${p.available_stock} ${p.unit} left`}
+                      {isOut ? 'Out of stock' : `${formatQuantityWithUnit(p.available_stock, p.unit)} left`}
                     </span>
                   </div>
                 );

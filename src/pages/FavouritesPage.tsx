@@ -3,7 +3,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useShopData } from '../contexts/ShopDataContext';
 import type { Product } from '../types/database';
 import { formatCurrency } from '../utils/format';
-import { formatPackSize, formatQuantityWithUnit } from '../utils/units';
+import { formatNumericValue, formatPackSize } from '../utils/units';
 
 interface FavouritesPageProps {
   onAddToBill: (product: Product) => void;
@@ -57,11 +57,10 @@ export function FavouritesPage({ onAddToBill }: FavouritesPageProps) {
               <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                 <div>
                   <div className="text-base font-bold text-slate-900">
-                    {formatCurrency(p.selling_price, currency)}{' '}
-                    <span className="text-xs font-normal text-slate-500">/ {p.unit}</span>
+                    {formatCurrency(p.selling_price, currency)}
                   </div>
                   <div className="text-xs text-slate-500">
-                    Available Stock: {formatQuantityWithUnit(p.available_stock, p.unit)}
+                    Stock: {formatNumericValue(p.available_stock)}
                   </div>
                 </div>
                 <button

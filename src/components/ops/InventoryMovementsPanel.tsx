@@ -3,7 +3,7 @@ import { supabase } from '../../integrations/supabase/client';
 import { useAuth } from '../../contexts/AuthContext';
 import type { StockMovement } from '../../types/database';
 import { formatDateTime } from '../../utils/format';
-import { formatQuantityWithUnit } from '../../utils/units';
+import { formatNumericValue } from '../../utils/units';
 
 export function InventoryMovementsPanel() {
   const { activeShop } = useAuth();
@@ -69,11 +69,10 @@ export function InventoryMovementsPanel() {
                   }`}
                 >
                   {Number(m.quantity_change) >= 0 ? '+' : ''}
-                  {formatQuantityWithUnit(m.quantity_change, m.product?.unit)}
+                  {formatNumericValue(m.quantity_change)}
                 </td>
                 <td className="px-4 py-2.5 text-right text-xs text-slate-600">
-                  {formatQuantityWithUnit(m.stock_before, m.product?.unit)} &rarr;{' '}
-                  {formatQuantityWithUnit(m.stock_after, m.product?.unit)}
+                  {formatNumericValue(m.stock_before)} &rarr; {formatNumericValue(m.stock_after)}
                 </td>
                 <td className="px-4 py-2.5 text-xs text-slate-600">{m.reason}</td>
               </tr>

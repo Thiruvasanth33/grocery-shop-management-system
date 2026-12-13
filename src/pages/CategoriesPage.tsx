@@ -7,7 +7,7 @@ import { useToast } from '../contexts/ToastContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Category } from '../types/database';
 import { exportToCsv, formatCurrency } from '../utils/format';
-import { formatPackSize, formatQuantityWithUnit } from '../utils/units';
+import { formatNumericValue, formatPackSize } from '../utils/units';
 
 export function CategoriesPage() {
   const { activeShop, isOwner } = useAuth();
@@ -354,10 +354,10 @@ export function CategoriesPage() {
                         </div>
                         <div className="text-right">
                           <span className="font-semibold text-slate-900">
-                            {formatCurrency(p.selling_price, currency)} / {p.unit}
+                            {formatCurrency(p.selling_price, currency)}
                           </span>
                           <span className="ml-3 text-xs text-slate-500">
-                            Stock: {formatQuantityWithUnit(p.available_stock, p.unit)}
+                            Stock: {formatNumericValue(p.available_stock)}
                           </span>
                         </div>
                       </div>

@@ -5,7 +5,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useShopData } from '../../contexts/ShopDataContext';
 import type { Bill, Expense, Purchase } from '../../types/database';
 import { exportToCsv, formatCurrency } from '../../utils/format';
-import { formatQuantityWithUnit } from '../../utils/units';
+import { formatNumericValue } from '../../utils/units';
 
 export function ReportsPanel() {
   const { activeShop } = useAuth();
@@ -174,7 +174,7 @@ export function ReportsPanel() {
                 <div key={item.name} className="py-2 flex justify-between">
                   <span className="font-medium text-slate-900">{item.name}</span>
                   <span className="text-slate-600">
-                    {formatQuantityWithUnit(item.qty, item.unit)} sold (
+                    {formatNumericValue(item.qty)} sold (
                     {formatCurrency(item.revenue, currency)})
                   </span>
                 </div>
@@ -195,7 +195,7 @@ export function ReportsPanel() {
                 <div key={p.id} className="py-2 flex justify-between">
                   <span className="font-medium text-slate-900">{p.name}</span>
                   <span className="text-xs text-slate-500">
-                    Stock: {formatQuantityWithUnit(p.available_stock, p.unit)}
+                    Stock: {formatNumericValue(p.available_stock)}
                   </span>
                 </div>
               ))}

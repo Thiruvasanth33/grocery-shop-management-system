@@ -18,7 +18,7 @@ import { useToast } from '../contexts/ToastContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import type { Product, ProductUnit } from '../types/database';
 import { exportToCsv, formatCurrency, parseCsv } from '../utils/format';
-import { formatPackSize, formatQuantityWithUnit } from '../utils/units';
+import { formatNumericValue, formatPackSize } from '../utils/units';
 
 const UNITS: ProductUnit[] = ['kg', 'g', 'litre', 'ml', 'packet', 'piece', 'box', 'dozen'];
 
@@ -519,6 +519,7 @@ export function ProductsPage() {
                 <th className="px-4 py-3">Product</th>
                 <th className="px-4 py-3">Code / SKU</th>
                 <th className="px-4 py-3">Category</th>
+                <th className="px-4 py-3">Quantity</th>
                 <th className="px-4 py-3 text-right">Selling Price</th>
                 {isOwner && <th className="px-4 py-3 text-right">Purchase Price</th>}
                 <th className="px-4 py-3 text-right">Stock</th>
@@ -548,9 +549,7 @@ export function ProductsPage() {
                     <td className="px-4 py-3">
                       <div className="font-semibold text-slate-900">{p.name}</div>
                       <div className="text-xs text-slate-500">
-                        {[p.brand, p.variant, formatPackSize(p.size_quantity, p.unit)]
-                          .filter(Boolean)
-                          .join(' · ') || 'Standard'}
+                        {[p.brand, p.variant].filter(Boolean).join(' · ') || 'Standard'}
                       </div>
                     </td>
                     <td className="px-4 py-3 text-xs font-mono text-slate-600">
@@ -561,15 +560,18 @@ export function ProductsPage() {
                       <div>{p.category?.name ?? '—'}</div>
                       {p.subcategory && <div className="text-slate-400">{p.subcategory.name}</div>}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold text-slate-900">
-                      {formatCurrency(p.selling_price, currency)} / {p.unit}
+                    <td className="px-4 py-3 text-xs font-medium text-slate-700 whitespace-nowrap">
+                      {formatPackSize(p.size_quantity, p.unit) || p.unit}
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-900 whitespace-nowrap">
+                      {formatCurrency(p.selling_price, currency)}
                     </td>
                     {isOwner && (
-                      <td className="px-4 py-3 text-right text-slate-600">
+                      <td className="px-4 py-3 text-right text-slate-600 whitespace-nowrap">
                         {formatCurrency(p.purchase_price ?? 0, currency)}
                       </td>
                     )}
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
                       <span
                         className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                           isOut
@@ -579,7 +581,7 @@ export function ProductsPage() {
                             : 'bg-emerald-100 text-emerald-700'
                         }`}
                       >
-                        {formatQuantityWithUnit(p.available_stock, p.unit)}
+                        {formatNumericValue(p.available_stock)}
                       </span>
                     </td>
                     {isOwner && (
@@ -738,13 +740,13 @@ export function ProductsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Size / Quantity
+                  Product Quantity (e.g. 100 ml, 1 kg, 25 kg, 500 g)
                 </label>
                 <input
                   type="text"
                   value={form.size_quantity}
                   onChange={(e) => setForm({ ...form, size_quantity: e.target.value })}
-                  placeholder="e.g. 1 kg, 500 ml"
+                  placeholder="e.g. 500 ml, 1 litre, 25 kg, 100 g"
                   className="w-full rounded-xl border border-slate-300 px-3 py-2"
                 />
               </div>
@@ -795,7 +797,7 @@ export function ProductsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Available Stock ({form.unit})
+                  Available Stock
                 </label>
                 <input
                   type="number"
@@ -808,7 +810,7 @@ export function ProductsPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Low-Stock Threshold ({form.unit})
+                  Low-Stock Threshold
                 </label>
                 <input
                   type="number"
@@ -859,7 +861,7 @@ export function ProductsPage() {
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl border border-slate-200">
             <h3 className="text-lg font-bold text-slate-900">Adjust Stock: {adjustTarget.name}</h3>
             <p className="text-xs text-slate-500 mt-1">
-              Current Stock: {formatQuantityWithUnit(adjustTarget.available_stock, adjustTarget.unit)}
+              Current Stock: {formatNumericValue(adjustTarget.available_stock)}
             </p>
 
             <form onSubmit={handleAdjustStock} className="mt-4 space-y-4 text-sm">

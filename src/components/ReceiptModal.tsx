@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Printer, X, FileDown } from 'lucide-react';
 import type { Bill, PrintFormat, Shop, ShopSettings } from '../types/database';
 import { formatCurrency, formatDateTime } from '../utils/format';
-import { formatQuantityWithUnit } from '../utils/units';
+import { formatNumericValue } from '../utils/units';
 
 interface ReceiptModalProps {
   bill: Bill | null;
@@ -125,7 +125,7 @@ export function ReceiptModal({ bill, shop, settings, onClose }: ReceiptModalProp
                   <tr key={item.id} className="border-b border-slate-100">
                     <td className="py-1.5 pr-1 font-medium">{item.product_name_snapshot}</td>
                     <td className="py-1.5 text-right whitespace-nowrap">
-                      {formatQuantityWithUnit(item.quantity, item.unit_snapshot)}
+                      {formatNumericValue(item.quantity)}
                     </td>
                     <td className="py-1.5 text-right">{Number(item.unit_price).toFixed(2)}</td>
                     <td className="py-1.5 text-right font-semibold">

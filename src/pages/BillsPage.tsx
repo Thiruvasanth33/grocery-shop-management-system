@@ -25,7 +25,7 @@ import {
   formatDateTime,
   generateIdempotencyKey,
 } from '../utils/format';
-import { formatPackSize, formatQuantityWithUnit, formatUnitLabel } from '../utils/units';
+import { formatNumericValue, formatPackSize } from '../utils/units';
 
 export interface CartItem {
   product: Product;
@@ -358,10 +358,10 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                     <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
                       <span>
                         {p.product_code}
-                        {p.size_quantity ? ` · ${formatPackSize(p.size_quantity, p.unit)}` : ''}
+                        {p.size_quantity ? ` · ${formatPackSize(p.size_quantity, p.unit)}` : ` · ${p.unit}`}
                       </span>
                       <span className={out ? 'text-red-600 font-semibold' : ''}>
-                        Available: {formatQuantityWithUnit(p.available_stock, p.unit)}
+                        Stock: {formatNumericValue(p.available_stock)}
                       </span>
                     </div>
                   </button>
@@ -402,9 +402,12 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                           {item.product.name}
                         </div>
                         <div className="text-xs text-slate-500">
-                          {formatCurrency(item.product.selling_price, currency)} / {item.product.unit}
+                          {formatCurrency(item.product.selling_price, currency)}
+                          {item.product.size_quantity
+                            ? ` (${formatPackSize(item.product.size_quantity, item.product.unit)})`
+                            : ''}
                           {' · '}
-                          Available: {formatQuantityWithUnit(item.product.available_stock, item.product.unit)}
+                          Stock: {formatNumericValue(item.product.available_stock)}
                         </div>
                       </div>
 
@@ -426,9 +429,6 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                           }
                           className="w-14 rounded-lg border border-slate-200 px-1.5 py-1 text-center text-xs font-semibold"
                         />
-                        <span className="text-xs text-slate-500 min-w-[42px]">
-                          {formatUnitLabel(item.product.unit, item.quantity)}
-                        </span>
                         <button
                           type="button"
                           onClick={() => updateCartQty(item.product.id, item.quantity + 1)}
@@ -610,10 +610,7 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                             .slice(0, 3)
                             .map(
                               (bi) =>
-                                `${bi.product_name_snapshot} (${formatQuantityWithUnit(
-                                  bi.quantity,
-                                  bi.unit_snapshot
-                                )})`
+                                `${bi.product_name_snapshot} × ${formatNumericValue(bi.quantity)}`
                             )
                             .join(', ') +
                           ((b.bill_items ?? []).length > 3
@@ -727,7 +724,7 @@ export function BillsPage({ cart, setCart }: BillsPageProps) {
                     <div>
                       <div className="font-semibold text-slate-900">{item.product_name_snapshot}</div>
                       <div className="text-xs text-slate-500">
-                        Billed: {formatQuantityWithUnit(item.quantity, item.unit_snapshot)} @{' '}
+                        Billed: {formatNumericValue(item.quantity)} @{' '}
                         {formatCurrency(item.unit_price, currency)}
                       </div>
                     </div>

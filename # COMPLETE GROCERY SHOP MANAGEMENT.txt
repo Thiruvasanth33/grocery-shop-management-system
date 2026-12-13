@@ -1,0 +1,956 @@
+# COMPLETE GROCERY SHOP MANAGEMENT SYSTEM
+## Full-Stack Development, Supabase Backend, GitHub Integration and Deployment
+
+Act as a senior full-stack developer, UI/UX designer, database architect, Supabase specialist, and software testing engineer.
+
+Build a complete, professional, production-ready Grocery Shop Management System using Google Antigravity.
+
+This must be a fully functional application connected to a real database. Do not create only a frontend design, static demo, or application with dummy data.
+
+Follow every requirement below. Implement the application step by step, verify each feature, and fix errors before considering the project complete.
+
+---
+
+# 1. PROJECT OBJECTIVE
+
+Develop a modern Grocery Shop Management System that allows grocery shop owners to manage products, categories, stock, billing, sales, workers, and shop operations.
+
+The application must support multiple independent grocery shops.
+
+Each shop must have its own:
+- Products
+- Categories
+- Bills
+- Inventory
+- Workers
+- Favourites
+- Settings
+- Sales records
+
+One shop must never be able to access another shop's private information.
+
+The application must work across mobile phones, tablets, laptops, and desktop computers.
+
+Use free-tier cloud services wherever possible. Do not introduce paid services without my approval.
+
+# 2. TECHNOLOGY STACK
+
+Use the following technologies:
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- Lucide icons
+
+Backend:
+- Supabase
+- PostgreSQL
+- Supabase Authentication
+- Supabase Realtime
+- Supabase Row Level Security
+
+Development:
+- Google Antigravity
+- Git
+- GitHub
+
+Hosting:
+- Vercel or Netlify free tier, subject to current free-plan limitations.
+
+Use stable and compatible package versions. Avoid unnecessary dependencies.
+
+# 3. SUPABASE PROJECT CONNECTION
+
+I already have a Supabase project.
+
+Use my existing Supabase project. Do not create another Supabase project.
+
+I will provide the following credentials:
+
+Supabase Project URL:
+https://qkwjbfxfzjonuielrbnu.supabase.co 
+
+Supabase Publishable Key:
+sb_publishable_k-u0uA2PoKOZyJ_leX6Sxg_K8aa4EfB 
+Instructions:
+
+1. Connect the application to my existing Supabase project.
+2. Configure the Supabase client correctly.
+3. Store credentials using environment variables.
+4. Create a `.env` file for local development.
+5. Create a `.env.example` file with placeholder values.
+6. Add `.env` to `.gitignore`.
+7. Never expose database passwords, Supabase Secret Keys (`sb_secret_`), or legacy `service_role` keys in frontend code or GitHub.
+8. Verify that the Supabase connection works.
+9. If connection fails, identify and fix the actual error instead of using fake data.
+
+Use these environment variable names:
+
+```env
+VITE_SUPABASE_URL=https:https://qkwjbfxfzjonuielrbnu.supabase.co 
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_k-u0uA2PoKOZyJ_leX6Sxg_K8aa4EfB 
+```
+
+Do not hardcode credentials in application source files.
+
+# 4. COMPLETE DATABASE DESIGN AND SQL AUTOMATION
+
+Create the complete PostgreSQL database structure required for the application.
+
+Do not ask me to manually design database tables.
+
+Generate all necessary SQL scripts and migration files.
+
+The database should include suitable tables for:
+
+- Shops
+- User profiles
+- Shop memberships
+- User roles
+- Products
+- Categories
+- Subcategories
+- Product variants
+- Favourites
+- Inventory and stock movements
+- Bills
+- Bill items
+- Customers
+- Suppliers
+- Purchases
+- Purchase items
+- Expenses
+- Returns and refunds
+- Shop settings
+- Audit logs
+
+Adjust the schema according to actual application requirements. Avoid unnecessary tables and duplicated information.
+
+Database requirements:
+
+- Use UUID primary keys where appropriate.
+- Establish correct foreign key relationships.
+- Add appropriate indexes.
+- Add NOT NULL, UNIQUE, and CHECK constraints where needed.
+- Use timestamps for record creation and modification.
+- Maintain accurate shop ownership and membership relationships.
+- Use database transactions for operations involving multiple records.
+- Prevent duplicate bill numbers.
+- Prevent accidental duplicate bill submissions.
+- Maintain historical price snapshots in bills.
+
+Create:
+- SQL migration files.
+- Database functions.
+- Triggers.
+- Required constraints.
+- Required indexes.
+- Database policies.
+- Initial setup instructions.
+
+If direct database execution is unavailable, provide complete SQL scripts and guide me to execute them in the Supabase SQL Editor.
+
+Do not claim that SQL has been executed unless it has actually been executed and verified.
+
+# 5. SUPABASE SECURITY AND ROW LEVEL SECURITY
+
+Security is mandatory.
+
+Enable Row Level Security on all tables containing shop-related data.
+
+Create appropriate policies for:
+- SELECT
+- INSERT
+- UPDATE
+- DELETE
+
+Requirements:
+
+1. Each shop can access only its own records.
+2. Owners can manage their own shop.
+3. Workers can access only the features and information permitted by their role.
+4. Workers must not access owner-only purchase costs, profit reports, or sensitive settings.
+5. Prevent unauthorized users from changing their role.
+6. Verify authorization at the database level, not just in the frontend.
+7. Never expose privileged Supabase keys in browser code.
+8. Apply minimum necessary database grants.
+9. Test policies using separate shop accounts.
+
+Supabase dashboard configuration:
+
+- Enable Data API.
+- Keep automatic API grants to newly created tables disabled.
+- Enable automatic RLS on newly created tables.
+
+Generate any explicit SQL grants required for the application to function safely.
+
+Do not disable RLS to solve permission errors.
+
+# 6. USER AUTHENTICATION AND ROLE MANAGEMENT
+
+Implement secure user authentication.
+
+Support:
+- User registration.
+- Login.
+- Logout.
+- Password reset.
+- Session management.
+- Shop creation.
+- Shop membership.
+- Owner and worker roles.
+
+Owner permissions:
+- Full shop management.
+- Add, edit, and delete products.
+- Manage categories.
+- View purchase prices.
+- View profit and financial reports.
+- Manage workers.
+- Manage shop settings.
+- View all bills and sales.
+- Manage suppliers, purchases, and expenses.
+
+Worker permissions:
+- View permitted products.
+- Create bills.
+- Search products.
+- View permitted stock information.
+- Use authorized billing features.
+
+Do not allow workers to access owner-only operations.
+
+# 7. MAIN APPLICATION NAVIGATION
+
+Create these seven main navigation sections:
+
+1. Home
+2. Products
+3. Categories
+4. Favourites
+5. Bills
+6. Search
+7. Settings
+
+Keep the navigation clean and easy to use.
+
+Provide an appropriate sidebar on larger screens and mobile-friendly navigation on smaller screens.
+
+# 8. HOME DASHBOARD
+
+Create a dashboard showing real information from Supabase.
+
+Display:
+- Total products.
+- Total categories.
+- Available stock.
+- Low-stock products.
+- Out-of-stock products.
+- Today's sales.
+- Total bills.
+- Recent transactions.
+- Sales summaries.
+
+Include daily, weekly, monthly, and yearly reporting options where appropriate.
+
+Do not display invented numbers or static demo statistics.
+
+# 9. PRODUCT MANAGEMENT
+
+Create a complete product management module.
+
+Allow authorized users to:
+
+- Add new products.
+- Edit existing products.
+- Delete products.
+- View product details.
+- Search products.
+- Filter products.
+- Sort products.
+
+Product fields should include:
+
+- Product name.
+- Product code.
+- Barcode or SKU.
+- Category.
+- Subcategory.
+- Brand.
+- Variant.
+- Size or quantity.
+- Unit of measurement.
+- Selling price.
+- Purchase price.
+- Available stock.
+- Low-stock threshold.
+- Description.
+- Creation date.
+
+Support suitable units such as kg, g, litre, ml, packet, piece, box, and dozen.
+
+Allow multiple variants where required.
+
+Purchase price must be visible only to authorized owners.
+
+Important: Do not implement product images.
+
+There must be:
+- No product image upload.
+- No product image URL.
+- No product image storage.
+- No image-based product cards.
+
+Use clean text-based product cards and tables.
+
+# 10. CATEGORY MANAGEMENT
+
+Create complete category and subcategory management.
+
+Allow authorized users to:
+
+- Add new categories.
+- Edit categories.
+- Delete categories.
+- Add subcategories.
+- Edit subcategories.
+- View products belonging to each category.
+
+Prevent accidental deletion of categories that contain products without proper handling.
+
+# 11. FAVOURITES
+
+Allow users to mark products as favourites.
+
+Requirements:
+- Add products to favourites.
+- Remove products from favourites.
+- Display favourite products.
+- Save favourites in Supabase.
+- Keep favourites appropriately associated with the shop or user.
+
+# 12. BILLING AND POINT OF SALE
+
+Create a complete POS billing system.
+
+Features:
+
+- Search and add products to a bill.
+- Increase or decrease product quantities.
+- Remove products from the bill.
+- Calculate subtotals.
+- Apply discounts.
+- Apply taxes when configured.
+- Calculate final payable amount.
+- Select payment method.
+- Save completed bills.
+
+Payment methods:
+- Cash.
+- UPI.
+- Other payment methods.
+
+Billing requirements:
+
+1. Generate a unique bill number.
+2. Store the selling price at the time of billing.
+3. Store the product name and quantity in the bill item record.
+4. Deduct stock automatically after successful billing.
+5. Use a database transaction for bill creation and stock updates.
+6. Prevent stock from becoming negative unless explicitly authorized.
+7. Prevent duplicate bill submissions.
+8. Keep historical bills accurate even when product prices change later.
+
+Printing support:
+- A4 bill printing.
+- 58 mm thermal printing.
+- 80 mm thermal printing.
+- Browser-based PDF generation.
+
+Make the bill layout professional and suitable for grocery shops.
+
+# 13. BILL HISTORY
+
+Display all saved bills.
+
+Provide:
+- Bill number.
+- Date and time.
+- Items.
+- Quantities.
+- Total amount.
+- Payment method.
+- Discount.
+- Tax.
+- Final amount.
+
+Allow authorized users to search and filter bills.
+
+Do not modify historical bill prices when product prices are updated.
+
+# 14. GLOBAL SEARCH AND VOICE SEARCH
+
+Create a global search function.
+
+Allow users to search:
+- Products.
+- Categories.
+- Bills.
+- Customers.
+- Suppliers, where permitted.
+
+Implement browser-based voice search using the Web Speech API where supported.
+
+Support English and Tamil voice recognition where available.
+
+Do not use paid speech recognition services.
+
+Provide normal text search as a fallback if voice recognition is unavailable.
+
+# 15. INVENTORY AND STOCK MANAGEMENT
+
+Create a proper inventory management system.
+
+Features:
+- Current stock.
+- Low-stock alerts.
+- Out-of-stock alerts.
+- Stock adjustments.
+- Stock movement history.
+- Purchase-related stock increases.
+- Sales-related stock decreases.
+- Return-related stock adjustments.
+
+Maintain a reliable record of every stock movement.
+
+# 16. SUPPLIER AND PURCHASE MANAGEMENT
+
+Create supplier management.
+
+Allow authorized users to:
+- Add suppliers.
+- Edit supplier details.
+- View supplier details.
+- Record purchases.
+- View purchase history.
+- Track pending supplier payments where applicable.
+
+Purchase records should include:
+- Supplier.
+- Purchase date.
+- Product.
+- Quantity.
+- Purchase price.
+- Total amount.
+- Payment status.
+
+Increase stock correctly after a successfully recorded purchase.
+
+# 17. CUSTOMER MANAGEMENT
+
+Allow users to optionally save customer information.
+
+Customer fields:
+- Customer name.
+- Phone number.
+- Address, if needed.
+
+Allow authorized users to:
+- Add customers.
+- Edit customer information.
+- View customer purchase history.
+- Associate customers with bills.
+
+Customer details should not be mandatory for ordinary walk-in billing.
+
+# 18. EXPENSE MANAGEMENT
+
+Create an expense management module.
+
+Allow owners to record:
+- Rent.
+- Electricity.
+- Transport.
+- Salaries.
+- Maintenance.
+- Other expenses.
+
+Store expense date, amount, category, and description.
+
+Include expenses in financial reporting and net-profit calculations.
+
+Clearly distinguish sales revenue, purchase costs, expenses, and estimated profit.
+
+# 19. RETURNS AND REFUNDS
+
+Implement a proper returns and refunds system.
+
+Allow authorized users to:
+- Select the original bill.
+- Select returned products.
+- Specify returned quantities.
+- Record the reason for return.
+- Record refund amount.
+- Update stock correctly according to the return condition.
+
+Maintain complete return history.
+
+Prevent returning quantities greater than the original purchased quantities, taking previous returns into account.
+
+# 20. REPORTS AND ANALYTICS
+
+Create real reports using database information.
+
+Include:
+- Daily sales.
+- Weekly sales.
+- Monthly sales.
+- Yearly sales.
+- Total bills.
+- Best-selling products.
+- Slow-moving products.
+- Low-stock products.
+- Purchase reports.
+- Expense reports.
+- Estimated profit reports.
+
+Allow date filtering.
+
+Provide CSV export for suitable reports.
+
+Ensure financial reports are accessible only to authorized users.
+
+# 21. CSV IMPORT AND EXPORT
+
+Allow authorized users to:
+
+- Import products using CSV.
+- Export products using CSV.
+- Export bills using CSV.
+- Export categories.
+- Export suitable reports.
+
+Validate imported files before saving.
+
+Show clear errors for invalid or duplicate records.
+
+Never silently overwrite existing product information.
+
+# 22. RESPONSIVE DESIGN AND USER EXPERIENCE
+
+The application must work properly on:
+
+- Android phones.
+- iPhones.
+- Tablets.
+- Laptops.
+- Desktop computers.
+
+Design requirements:
+
+- Professional dashboard.
+- Clean typography.
+- Consistent spacing.
+- Clear navigation.
+- Readable tables.
+- Responsive layouts.
+- Accessible buttons and forms.
+- Loading indicators.
+- Error messages.
+- Success notifications.
+- Empty-state messages.
+- Confirmation before deleting important records.
+
+Every button, menu, form, and action must perform its intended function.
+
+Do not create decorative buttons that do nothing.
+
+# 23. REALTIME SYNCHRONIZATION
+
+Use Supabase Realtime where appropriate.
+
+Examples:
+
+- When an owner adds a product, authorized workers should see the updated product.
+- When a worker creates a bill, the owner should see the updated transaction.
+- When stock changes, other authorized devices should receive the updated information.
+- When categories change, the application should display the latest data.
+
+Handle connection interruptions and reconnections.
+
+Avoid duplicate subscriptions and unnecessary database requests.
+
+# 24. OFFLINE AND PWA SUPPORT
+
+Prepare the application for Progressive Web App support where practical.
+
+Allow users to install the application on supported devices.
+
+If internet connectivity is lost:
+- Clearly indicate offline status.
+- Avoid pretending that server operations succeeded.
+- Prevent duplicate billing when reconnecting.
+- Handle unsynchronized operations safely.
+- Do not create conflicting stock records.
+
+Only implement offline billing if it can be made reliable with proper synchronization and conflict handling.
+
+# 25. AUDIT LOGS AND ACTIVITY HISTORY
+
+Record important activities, including:
+
+- Product creation.
+- Product modification.
+- Product deletion.
+- Bill creation.
+- Stock adjustment.
+- Purchase entry.
+- Return processing.
+- User and role changes.
+
+Record the responsible user, shop, action, and timestamp.
+
+Prevent ordinary workers from modifying or deleting audit history.
+
+# 26. GITHUB INTEGRATION AND REPOSITORY CREATION
+
+GitHub integration is mandatory for project delivery.
+
+Prepare the complete Grocery Shop Management System as a professional GitHub repository.
+
+Suggested repository name:
+
+`grocery-shop-management-system`
+
+Repository description:
+
+`A complete multi-user Grocery Shop Management System built using React, TypeScript, Tailwind CSS, PostgreSQL, and Supabase.`
+
+Repository visibility:
+- Keep the repository private by default.
+- Make it public only after receiving my explicit approval.
+
+## 26.1 Git initialization
+
+- Check whether Git is installed.
+- Check whether the current project is already a Git repository.
+- If Git is not initialized, initialize it in the project root.
+- Do not overwrite existing Git history.
+- Identify the current branch.
+- Configure the project for proper version control.
+
+## 26.2 GitHub account connection
+
+- Check whether GitHub CLI (`gh`) is available.
+- Check whether GitHub authentication is already configured.
+- If not authenticated, guide me through the official GitHub authentication process.
+- Use secure authentication methods.
+- Never request my GitHub password in the source code.
+- Never hardcode personal access tokens.
+- Never expose authentication tokens in frontend code.
+
+If Antigravity has authorized GitHub access, use it to create and connect the repository.
+
+If direct GitHub access is unavailable, give me the exact steps and commands to complete the connection manually.
+
+## 26.3 Create and connect the repository
+
+Use the repository name:
+
+`grocery-shop-management-system`
+
+If the repository does not exist:
+- Guide me through creating it on GitHub.
+- Connect the local project to the GitHub remote.
+- Set the correct remote URL.
+- Use the appropriate default branch, preferably `main`.
+
+If the repository already exists:
+- Inspect the existing repository.
+- Preserve existing files and commit history.
+- Do not overwrite existing work.
+
+## 26.4 Git commands
+
+Provide and use appropriate Git commands, such as:
+
+```bash
+git init
+git status
+git add .
+git commit -m "Initial grocery shop management system"
+git branch -M main
+git remote add origin YOUR_GITHUB_REPOSITORY_URL
+git push -u origin main
+```
+
+Before executing commands:
+- Check whether a remote already exists.
+- Avoid adding duplicate remotes.
+- Review files before committing.
+- Do not force-push without my explicit permission.
+
+## 26.5 Recommended GitHub project structure
+
+Organize the application professionally.
+
+```text
+grocery-shop-management-system/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   ├── components/
+│   ├── pages/
+│   ├── layouts/
+│   ├── hooks/
+│   ├── services/
+│   ├── integrations/
+│   │   └── supabase/
+│   ├── contexts/
+│   ├── types/
+│   ├── utils/
+│   └── styles/
+│
+├── supabase/
+│   ├── migrations/
+│   ├── functions/
+│   └── README.md
+│
+├── tests/
+│
+├── .env.example
+├── .gitignore
+├── README.md
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+```
+
+Adjust the structure to match the actual project. Do not create unnecessary folders.
+
+## 26.6 Required GitHub files
+
+Create and maintain:
+
+**README.md**
+- Project title.
+- Project description.
+- Features.
+- Technology stack.
+- Installation instructions.
+- Environment variable setup.
+- Supabase connection instructions.
+- SQL migration instructions.
+- Authentication and RLS setup.
+- Development instructions.
+- Testing instructions.
+- Deployment instructions.
+- Backup and restoration instructions.
+
+**.gitignore**
+Exclude:
+- `.env`
+- `.env.local`
+- `node_modules/`
+- `dist/`
+- Build output.
+- Logs.
+- Temporary files.
+- Private credentials.
+
+**.env.example**
+Include only placeholder values, never actual secrets.
+
+**CONTRIBUTING.md**
+Add contribution instructions if useful.
+
+Add a LICENSE file only after I approve the license type.
+
+## 26.7 Git commit management
+
+- Use meaningful commit messages.
+- Commit after major completed features.
+- Keep database migrations synchronized with application changes.
+- Review changes before pushing.
+- Never commit credentials.
+- Never force-push without permission.
+- Keep the repository clean and organized.
+
+## 26.8 GitHub Actions
+
+Where appropriate, configure GitHub Actions for:
+
+- Installing dependencies.
+- TypeScript checks.
+- ESLint.
+- Automated tests.
+- Production build verification.
+
+Report failures clearly.
+
+Do not configure automatic deployment without my approval.
+
+## 26.9 GitHub final verification
+
+Verify:
+- Repository exists.
+- Correct repository URL.
+- Correct branch.
+- Latest commit.
+- Source code successfully pushed.
+- No `.env` or secret credentials committed.
+- README is complete.
+- Project can be cloned and configured.
+
+Do not claim successful GitHub connection or push unless verified.
+
+# 27. DEPLOYMENT AND HOSTING
+
+Prepare the application for deployment using Vercel or Netlify free-tier hosting.
+
+Requirements:
+
+- Configure the production build.
+- Configure environment variables securely.
+- Configure Supabase authentication redirect URLs.
+- Configure allowed site URLs.
+- Verify routing and page refresh behavior.
+- Test the deployed application.
+- Verify that the deployed application communicates with Supabase.
+
+Do not claim that deployment is completed unless the application is actually deployed and tested.
+
+Provide the final deployment URL when available.
+
+# 28. BACKUP AND DATA RECOVERY
+
+Prepare a backup and restoration procedure.
+
+Requirements:
+
+- Explain how to export the database.
+- Provide Supabase CLI backup instructions where appropriate.
+- Store backup files separately from the GitHub repository.
+- Explain how to restore a database backup.
+- Explain how to test restoration.
+- Monitor database storage usage.
+
+Important: Do not assume that Supabase Free Plan includes automatic database backups. Do not claim that backups are running unless they have been configured and verified.
+
+# 29. TESTING AND QUALITY ASSURANCE
+
+Before final delivery, test the entire application.
+
+Test:
+
+1. Registration and login.
+2. Owner and worker permissions.
+3. Multiple independent shop accounts.
+4. Shop-wise data isolation.
+5. Product creation and editing.
+6. Category creation and editing.
+7. Favourites.
+8. Billing calculations.
+9. Stock deduction.
+10. Purchase and stock increases.
+11. Customer management.
+12. Supplier management.
+13. Expense management.
+14. Returns and refunds.
+15. CSV import and export.
+16. Bill printing.
+17. PDF generation.
+18. Voice search.
+19. Realtime synchronization.
+20. RLS policies.
+21. Mobile responsiveness.
+22. GitHub repository security.
+23. Production build.
+24. Deployment.
+
+Fix errors before marking the project complete.
+
+Do not report a test as successful unless it has actually been performed.
+
+# 30. DEVELOPMENT WORKFLOW
+
+Follow this implementation sequence:
+
+Phase 1: Project setup and frontend architecture.
+
+Phase 2: Supabase project connection and environment configuration.
+
+Phase 3: Database design and SQL migrations.
+
+Phase 4: Authentication, shop creation, and user roles.
+
+Phase 5: RLS policies and database security.
+
+Phase 6: Main navigation and dashboard.
+
+Phase 7: Products and categories.
+
+Phase 8: Favourites and global search.
+
+Phase 9: POS billing and bill history.
+
+Phase 10: Inventory and purchase management.
+
+Phase 11: Suppliers, customers, expenses, and returns.
+
+Phase 12: Reports and analytics.
+
+Phase 13: Realtime synchronization and PWA support.
+
+Phase 14: GitHub repository creation and source code push.
+
+Phase 15: Testing, bug fixing, and security verification.
+
+Phase 16: Deployment and documentation.
+
+Do not skip database security or testing.
+
+# 31. FINAL PROJECT DELIVERY
+
+At the end, provide:
+
+1. Complete working source code.
+2. Supabase connection status.
+3. Database schema.
+4. SQL migration files.
+5. RLS policies.
+6. Database functions and triggers.
+7. `.env.example`.
+8. GitHub repository URL.
+9. GitHub branch and latest commit.
+10. GitHub push verification.
+11. README documentation.
+12. Installation instructions.
+13. Deployment URL, if deployed.
+14. Testing results.
+15. Backup and restoration instructions.
+16. Remaining manual configuration steps.
+
+Clearly distinguish completed tasks from tasks that still require my approval or manual action.
+
+# FINAL INSTRUCTION
+
+Build this as a real, secure, reliable Grocery Shop Management System.
+
+Do not use fake data as a replacement for the real Supabase database.
+
+Do not remove or simplify the requirements above.
+
+Do not expose private credentials.
+
+Do not make the GitHub repository public without my permission.
+
+Do not claim that any integration, database operation, test, GitHub push, or deployment succeeded unless it has been verified.
+
+When a step requires my action, explain exactly what I need to click, copy, paste, or execute.
+
+Work systematically, preserve existing project files, and ensure that the complete application is functional before final delivery.

@@ -10,7 +10,6 @@ import { ProductsPage } from './pages/ProductsPage';
 import { CategoriesPage } from './pages/CategoriesPage';
 import { FavouritesPage } from './pages/FavouritesPage';
 import { BillsPage, type CartItem } from './pages/BillsPage';
-import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import type { Product } from './types/database';
 
@@ -54,6 +53,7 @@ function AppShell() {
     <AppLayout
       activeTab={activeTab}
       onSelectTab={setActiveTab}
+      onAddToBill={handleAddToBill}
       cartCount={cart.length}
     >
       {activeTab === 'home' && <HomePage onNavigate={(t) => setActiveTab(t as NavTab)} />}
@@ -61,12 +61,6 @@ function AppShell() {
       {activeTab === 'categories' && <CategoriesPage />}
       {activeTab === 'favourites' && <FavouritesPage onAddToBill={handleAddToBill} />}
       {activeTab === 'bills' && <BillsPage cart={cart} setCart={setCart} />}
-      {activeTab === 'search' && (
-        <SearchPage
-          onAddToBill={handleAddToBill}
-          onNavigate={(t) => setActiveTab(t as NavTab)}
-        />
-      )}
       {activeTab === 'settings' && <SettingsPage />}
     </AppLayout>
   );

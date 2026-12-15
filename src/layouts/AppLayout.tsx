@@ -5,8 +5,6 @@ import {
   Tags,
   Star,
   Receipt,
-  Search,
-  Settings,
   LogOut,
   Wifi,
   WifiOff,
@@ -16,6 +14,8 @@ import {
 import { useAuth } from '../contexts/AuthContext';
 import { useShopData } from '../contexts/ShopDataContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
+import type { Product } from '../types/database';
+import { TopBarSearch } from '../components/TopBarSearch';
 
 export type NavTab =
   | 'home'
@@ -23,12 +23,12 @@ export type NavTab =
   | 'categories'
   | 'favourites'
   | 'bills'
-  | 'search'
   | 'settings';
 
 interface AppLayoutProps {
   activeTab: NavTab;
   onSelectTab: (tab: NavTab) => void;
+  onAddToBill: (product: Product) => void;
   cartCount: number;
   children: React.ReactNode;
 }
@@ -43,19 +43,23 @@ const NAV_ITEMS: Array<{
   { id: 'categories', label: 'Categories', icon: Tags },
   { id: 'favourites', label: 'Favourites', icon: Star },
   { id: 'bills', label: 'Bills', icon: Receipt },
-  { id: 'search', label: 'Search', icon: Search },
-  { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
-export function AppLayout({ activeTab, onSelectTab, cartCount, children }: AppLayoutProps) {
+export function AppLayout({
+  activeTab,
+  onSelectTab,
+  onAddToBill,
+  cartCount,
+  children,
+}: AppLayoutProps) {
   const { memberships, activeShop, selectShop, isOwner, profile, signOut } = useAuth();
   const { realtimeConnected } = useShopData();
   const isOnline = useOnlineStatus();
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row">
-      {/* Desktop Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
+      {/* Desktop Sidebar (Home, Products, Categories, Favourites, Bills) */}
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-40">
         <div className="p-5 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white">
@@ -156,50 +160,22 @@ export function AppLayout({ activeTab, onSelectTab, cartCount, children }: AppLa
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
-      <header className="md:hidden sticky top-0 z-30 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white shrink-0">
-            <ShoppingBag className="h-4 w-4" />
-          </div>
-          <select
-            value={activeShop?.id ?? ''}
-            onChange={(e) => selectShop(e.target.value)}
-            aria-label="Select shop"
-            className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-800 max-w-[160px] truncate"
-          >
-            {memberships.map((m) => (
-              <option key={m.shop_id} value={m.shop_id}>
-                {m.shop?.name}
-              </option>
-            ))}
-          </select>
-        </div>
+      {/* Main Content Area with Persistent Top Search & Settings Bar */}
+      <div className="flex-1 md:pl-64 flex flex-col min-w-0">
+        <TopBarSearch
+          isSettingsActive={activeTab === 'settings'}
+          onOpenSettings={() => onSelectTab('settings')}
+          onAddToBill={onAddToBill}
+          onNavigateToBills={() => onSelectTab('bills')}
+        />
 
-        <div className="flex items-center gap-2">
-          {!isOnline && (
-            <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-700">
-              Offline
-            </span>
-          )}
-          <button
-            type="button"
-            onClick={signOut}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
-            aria-label="Sign Out"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
-        </div>
-      </header>
+        <main className="flex-1 pb-20 md:pb-8">
+          <div className="max-w-7xl mx-auto p-4 sm:p-6">{children}</div>
+        </main>
+      </div>
 
-      {/* Main Content */}
-      <main className="flex-1 md:pl-64 pb-20 md:pb-8">
-        <div className="max-w-7xl mx-auto p-4 sm:p-6">{children}</div>
-      </main>
-
-      {/* Mobile Bottom Nav (7 items scrollable) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex overflow-x-auto">
+      {/* Mobile Bottom Nav (5 main items: Home, Products, Categories, Favourites, Bills) */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 flex">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
@@ -208,12 +184,17 @@ export function AppLayout({ activeTab, onSelectTab, cartCount, children }: AppLa
               key={item.id}
               type="button"
               onClick={() => onSelectTab(item.id)}
-              className={`flex-1 min-w-[64px] flex flex-col items-center justify-center py-2 text-[10px] font-medium ${
+              className={`flex-1 flex flex-col items-center justify-center py-2 text-[10px] font-medium relative ${
                 active ? 'text-emerald-600' : 'text-slate-500'
               }`}
             >
               <Icon className="h-4 w-4 mb-0.5" />
               <span>{item.label}</span>
+              {item.id === 'bills' && cartCount > 0 && (
+                <span className="absolute top-1 right-3 rounded-full bg-emerald-600 px-1.5 text-[9px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
             </button>
           );
         })}

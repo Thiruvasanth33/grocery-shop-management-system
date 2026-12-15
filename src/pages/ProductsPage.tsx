@@ -1,7 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Plus,
-  Search,
   Star,
   Pencil,
   Trash2,
@@ -16,9 +15,17 @@ import { useAuth } from '../contexts/AuthContext';
 import { useShopData } from '../contexts/ShopDataContext';
 import { useToast } from '../contexts/ToastContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
+import { ProductFilterBar } from '../components/ProductFilterBar';
 import type { Product, ProductUnit } from '../types/database';
 import { exportToCsv, formatCurrency, parseCsv } from '../utils/format';
 import { formatNumericValue, formatPackSize } from '../utils/units';
+import {
+  DEFAULT_PRODUCT_FILTERS,
+  filterProducts,
+  type ProductFilterState,
+} from '../utils/productFilters';
+
+const PAGE_SIZE = 25;
 
 const UNITS: ProductUnit[] = ['kg', 'g', 'litre', 'ml', 'packet', 'piece', 'box', 'dozen'];
 
@@ -64,9 +71,8 @@ export function ProductsPage() {
 
   const currency = activeShop?.currency_symbol || '₹';
 
-  const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('all');
-  const [stockFilter, setStockFilter] = useState<'all' | 'low' | 'out'>('all');
+  const [filters, setFilters] = useState<ProductFilterState>(DEFAULT_PRODUCT_FILTERS);
+  const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState<'name' | 'price_asc' | 'price_desc' | 'stock' | 'newest'>(
     'name'
   );
@@ -87,24 +93,7 @@ export function ProductsPage() {
   const [importErrors, setImportErrors] = useState<string[]>([]);
 
   const filteredProducts = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const list = products.filter((p) => {
-      if (categoryFilter !== 'all' && p.category_id !== categoryFilter) return false;
-      if (stockFilter === 'out' && p.available_stock > 0) return false;
-      if (
-        stockFilter === 'low' &&
-        (p.available_stock <= 0 || p.available_stock > p.low_stock_threshold)
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.product_code.toLowerCase().includes(q) ||
-        p.barcode_sku.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q)
-      );
-    });
+    const list = filterProducts(products, filters);
 
     return [...list].sort((a, b) => {
       if (sortBy === 'price_asc') return a.selling_price - b.selling_price;
@@ -113,7 +102,14 @@ export function ProductsPage() {
       if (sortBy === 'newest') return b.created_at.localeCompare(a.created_at);
       return a.name.localeCompare(b.name);
     });
-  }, [products, search, categoryFilter, stockFilter, sortBy]);
+  }, [products, filters, sortBy]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [filters, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
+  const pagedProducts = filteredProducts.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const openCreateModal = () => {
     if (categories.length === 0) {
@@ -455,60 +451,35 @@ export function ProductsPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white p-3.5 rounded-2xl border border-slate-200">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name, code, barcode, brand..."
-            className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-          />
-        </div>
-
-        <select
-          value={categoryFilter}
-          onChange={(e) => setCategoryFilter(e.target.value)}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-        >
-          <option value="all">All Categories</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-
-        <select
-          value={stockFilter}
-          onChange={(e) => setStockFilter(e.target.value as 'all' | 'low' | 'out')}
-          className="rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-        >
-          <option value="all">All Stock Status</option>
-          <option value="low">Low Stock</option>
-          <option value="out">Out of Stock</option>
-        </select>
-
-        <div className="flex items-center gap-2">
-          <ArrowUpDown className="h-4 w-4 text-slate-400 shrink-0" />
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-            className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"
-          >
-            <option value="name">Sort: Name (A-Z)</option>
-            <option value="price_asc">Sort: Price Low to High</option>
-            <option value="price_desc">Sort: Price High to Low</option>
-            <option value="stock">Sort: Lowest Stock</option>
-            <option value="newest">Sort: Oldest to Newest</option>
-          </select>
-        </div>
-      </div>
+      <ProductFilterBar
+        filters={filters}
+        onChange={setFilters}
+        products={products}
+        categories={categories}
+        subcategories={subcategories}
+        showStockStatus
+        sortSlot={
+          <div className="flex items-center gap-1.5">
+            <ArrowUpDown className="h-4 w-4 text-slate-400 shrink-0" />
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+              aria-label="Sort products"
+              className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none"
+            >
+              <option value="name">Sort: Name (A-Z)</option>
+              <option value="price_asc">Sort: Price Low to High</option>
+              <option value="price_desc">Sort: Price High to Low</option>
+              <option value="stock">Sort: Lowest Stock</option>
+              <option value="newest">Sort: Oldest to Newest</option>
+            </select>
+          </div>
+        }
+      />
 
       {filteredProducts.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
-          No products match your filter. {isOwner ? 'Click "Add Product" to create one.' : ''}
+          No matching products found. {isOwner ? 'Click "Add Product" to create one.' : ''}
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -527,7 +498,7 @@ export function ProductsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {filteredProducts.map((p) => {
+              {pagedProducts.map((p) => {
                 const isFav = favouriteIds.has(p.id);
                 const isOut = p.available_stock <= 0;
                 const isLow = !isOut && p.available_stock <= p.low_stock_threshold;
@@ -619,6 +590,35 @@ export function ProductsPage() {
               })}
             </tbody>
           </table>
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-600">
+              <span>
+                Showing {(page - 1) * PAGE_SIZE + 1}–
+                {Math.min(page * PAGE_SIZE, filteredProducts.length)} of {filteredProducts.length}
+              </span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-medium disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <span>
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-medium disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
